@@ -1,0 +1,39 @@
+name: rigma
+description: Rigma - Mobile Game UI Studio. Design. Create. Export.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.5
+  share_plus: ^10.1.4
+  file_picker: ^8.1.6
+  xml: ^6.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_launcher_icons: ^0.14.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo_tile.png
+    - assets/packs/rigma-core.json
+    - assets/templates/rigma-templates.json
+    - assets/templates/rigma-components.json
+  fonts:
+    - family: PixelifySans
+      fonts:
+        - asset: assets/fonts/PixelifySans.ttf
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/logo_icon.png
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/logo_icon.png
