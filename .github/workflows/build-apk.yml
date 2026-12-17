@@ -27,12 +27,34 @@ jobs:
             flutter create --platforms=android --org com.mrawo --project-name rigma .
           fi
           sed -i 's/android:label="[^"]*"/android:label="Rigma"/' android/app/src/main/AndroidManifest.xml
+          # Release builds need the INTERNET permission for the MCP server socket
+          if ! grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml; then
+            sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' android/app/src/main/AndroidManifest.xml
+          fi
+
+      - name: Compile every plugin against a recent Android SDK
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/force-compile-sdk.gradle <<'GRADLE'
+          allprojects {
+              afterEvaluate { p ->
+                  def ext = p.extensions.findByName('android')
+                  if (ext != null) {
+                      ext.compileSdkVersion(36)
+                  }
+              }
+          }
+          GRADLE
 
       - name: Get packages
         run: flutter pub get
 
       - name: Generate launcher icons from the Rigma logo
         run: dart run flutter_launcher_icons
+
+      - name: Static analysis (does not block the build)
+        continue-on-error: true
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Build release APK
         run: flutter build apk --release

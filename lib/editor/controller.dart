@@ -45,7 +45,16 @@ Offset _rot(Offset v, double deg) {
 class EditorController extends ChangeNotifier {
   final RigmaProject project;
   final String imageDir;
-  EditorController({required this.project, required this.imageDir}) {
+  EditorController({
+    required this.project,
+    required this.imageDir,
+    bool snap = true,
+    bool grid = true,
+    bool guides = true,
+  }) {
+    snapGrid = snap;
+    showGrid = grid;
+    showGuides = guides;
     final els = project.document['elements'];
     if (els is List) {
       nodes = els.map((e) => Node.fromJson(Map<String, dynamic>.from(e as Map))).toList();
@@ -99,6 +108,16 @@ class EditorController extends ChangeNotifier {
     final first = viewport.isEmpty;
     viewport = s;
     if (first && !s.isEmpty) fitView(notify: false);
+    notifyListeners();
+  }
+
+  /// Drops selected ids whose layers no longer exist (after edits made from outside the canvas).
+  void pruneSelection() {
+    final ids = <String>{};
+    for (final n in nodes) {
+      n.forEach((x) => ids.add(x.id));
+    }
+    selection = selection.where(ids.contains).toSet();
     notifyListeners();
   }
 

@@ -7,7 +7,9 @@ import '../state/store_scope.dart';
 import '../theme.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/new_project_sheet.dart';
+import '../editor/node.dart';
 import 'editor_screen.dart';
+import 'export_screen.dart';
 
 void showMessage(BuildContext context, String msg) {
   ScaffoldMessenger.of(context)
@@ -87,6 +89,15 @@ Future<void> exportProject(BuildContext context, RigmaProject p) async {
   } catch (e) {
     if (context.mounted) showMessage(context, 'Could not export: $e');
   }
+}
+
+Future<void> exportRoblox(BuildContext context, RigmaProject p) async {
+  final store = StoreScope.read(context);
+  final els = p.document['elements'];
+  final nodes = els is List ? els.map((e) => Node.fromJson(Map<String, dynamic>.from(e as Map))).toList() : <Node>[];
+  await Navigator.of(context).push(MaterialPageRoute(
+    builder: (_) => ExportScreen(projectName: p.name, width: p.width, height: p.height, nodes: nodes, imageDir: store.imagesDirPath),
+  ));
 }
 
 Future<void> importProject(BuildContext context) async {
@@ -170,6 +181,8 @@ Future<void> handleProjectMenu(BuildContext context, String action, RigmaProject
       return duplicateProject(context, p);
     case 'export':
       return exportProject(context, p);
+    case 'roblox':
+      return exportRoblox(context, p);
     case 'delete':
       return deleteProject(context, p);
   }

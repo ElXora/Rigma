@@ -14,15 +14,19 @@ import '../editor/controller.dart';
 import '../editor/layers_sheet.dart';
 import '../editor/properties_sheet.dart';
 import '../editor/scene_painter.dart';
+import '../mcp/mcp_service.dart';
 import '../services/project_store.dart';
 import '../kits/kit_library.dart';
 import '../state/kit_scope.dart';
 import '../state/library_scope.dart';
+import '../state/mcp_scope.dart';
+import '../state/settings_scope.dart';
 import '../state/store_scope.dart';
 import '../theme.dart';
 import '../widgets/dialogs.dart';
 import 'assets_screen.dart';
 import 'components_screen.dart';
+import 'export_screen.dart';
 
 class EditorScreen extends StatefulWidget {
   final String projectId;
@@ -35,6 +39,7 @@ class EditorScreen extends StatefulWidget {
 class _EditorScreenState extends State<EditorScreen> with WidgetsBindingObserver {
   late final ProjectStore _store;
   EditorController? _ctl;
+  McpService? _mcp;
   Timer? _saveTimer;
   int _savedRev = 0;
   int _seenRev = 0;
@@ -48,7 +53,16 @@ class _EditorScreenState extends State<EditorScreen> with WidgetsBindingObserver
     _store = StoreScope.read(context);
     final p = _store.byId(widget.projectId);
     if (p != null) {
-      _ctl = EditorController(project: p, imageDir: _store.imagesDirPath)..addListener(_onChanged);
+      final prefs = SettingsScope.read(context);
+      _ctl = EditorController(
+        project: p,
+        imageDir: _store.imagesDirPath,
+        snap: prefs.snapGrid,
+        grid: prefs.showGrid,
+        guides: prefs.showGuides,
+      )..addListener(_onChanged);
+      _mcp = McpScope.read(context);
+      _mcp!.activeEditor = _ctl;
       WidgetsBinding.instance.addObserver(this);
       ctl.preloadAll().then((_) => ctl.refresh());
     }
@@ -102,6 +116,7 @@ class _EditorScreenState extends State<EditorScreen> with WidgetsBindingObserver
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     if (_ctl != null) {
+      if (_mcp?.activeEditor == _ctl) _mcp!.activeEditor = null;
       _flush();
       _ctl!.removeListener(_onChanged);
     }
@@ -134,6 +149,19 @@ class _EditorScreenState extends State<EditorScreen> with WidgetsBindingObserver
     } catch (e) {
       _toast('Could not add that image: $e');
     }
+  }
+
+  void _exportRoblox() {
+    _flush();
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ExportScreen(
+        projectName: ctl.project.name,
+        width: ctl.canvasW,
+        height: ctl.canvasH,
+        nodes: ctl.snapshotNodes(),
+        imageDir: _store.imagesDirPath,
+      ),
+    ));
   }
 
   Future<void> _exportPng() async {
@@ -264,6 +292,9 @@ class _EditorScreenState extends State<EditorScreen> with WidgetsBindingObserver
                 case 'png':
                   _exportPng();
                   break;
+                case 'roblox':
+                  _exportRoblox();
+                  break;
                 case 'rename':
                   _rename();
                   break;
@@ -278,6 +309,7 @@ class _EditorScreenState extends State<EditorScreen> with WidgetsBindingObserver
               CheckedPopupMenuItem(value: 'grid', checked: ctl.showGrid, child: const Text('Show grid')),
               CheckedPopupMenuItem(value: 'guides', checked: ctl.showGuides, child: const Text('Alignment guides')),
               const PopupMenuDivider(),
+              const PopupMenuItem(value: 'roblox', child: Text('Export to Roblox...')),
               const PopupMenuItem(value: 'png', child: Text('Export PNG...')),
               const PopupMenuItem(value: 'rename', child: Text('Rename project')),
             ],

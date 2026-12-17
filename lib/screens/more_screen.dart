@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import 'coming_soon_screen.dart';
 import 'components_screen.dart';
+import 'mcp_screen.dart';
 import 'settings_screen.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -30,7 +31,8 @@ class MoreScreen extends StatelessWidget {
                 icon: Icons.groups_rounded,
                 items: ['Needs an online service, so it is planned after the offline editor is solid'],
               )),
-          tile(Icons.settings_rounded, 'Settings', 'About and storage', () => const SettingsScreen()),
+          tile(Icons.hub_rounded, 'MCP', 'Let AI tools edit your designs', () => const McpScreen()),
+          tile(Icons.settings_rounded, 'Settings', 'Editor defaults, Roblox export, about', () => const SettingsScreen()),
         ],
       ),
     );

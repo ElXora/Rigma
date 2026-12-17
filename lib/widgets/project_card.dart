@@ -50,6 +50,7 @@ class ProjectCard extends StatelessWidget {
                   PopupMenuItem(value: 'open', child: Text('Open')),
                   PopupMenuItem(value: 'rename', child: Text('Rename')),
                   PopupMenuItem(value: 'duplicate', child: Text('Duplicate')),
+                  PopupMenuItem(value: 'roblox', child: Text('Export to Roblox...')),
                   PopupMenuItem(value: 'export', child: Text('Export (.rigma.json)')),
                   PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: RigmaColors.danger))),
                 ],
